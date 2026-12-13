@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-bdk_wallet = { version = "3.2.1", features = ["rusqlite"] }
+bdk_wallet = { version = "4.0.0-alpha.0", features = ["rusqlite"] }
 bdk_bitcoind_rpc = "0.22.1"
 bdk_electrum = "0.24.1"
 hex = "0.4.3"
