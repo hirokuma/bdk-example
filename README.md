@@ -8,11 +8,7 @@ BDK を使った regtet 向けの簡単なサンプル。
 
 `cargo build` でバイナリを作っても良いし、`cargo run` に続けてコマンドを打ち込んでも良い。
 
-bdk_wallet v3.2.1 を使用。  
-warning は 3つ。
-
-* use of deprecated method `bdk_wallet::Wallet::sign` x1
-* use of deprecated method `bdk_wallet::LoadParams::extract_keys` x2
+bdk_wallet v4.0.0-alpha.0 を使用。  
 
 ## Prepare
 

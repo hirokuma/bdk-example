@@ -63,7 +63,7 @@ pub fn cmd_spend(config: &Config, out_addr: &String, amount: u64, fee_rate: f64)
     let fee_rate = FeeRate::from_sat_per_kwu((fee_rate * 1000.0 / 4.0) as u64);
 
     let (mut wallet, _) = init(config)?;
-    let tx = v1::segwit_v1(&mut wallet.wallet, out_addr, out_amount, fee_rate)?;
+    let tx = v1::sign(&mut wallet, out_addr, out_amount, fee_rate)?;
 
     let s: Vec<u8> = consensus::encode::serialize(&tx);
     let hex_str = s.iter().map(|b| format!("{:02x}", b)).collect::<String>();

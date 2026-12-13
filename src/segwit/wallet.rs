@@ -1,13 +1,15 @@
-use std::{fs::File, io::prelude::*, path::Path};
+use std::{fs::File, io::prelude::*, path::Path, str::FromStr};
 
 use anyhow::{Context, Result};
 use bdk_wallet::{
     KeychainKind, PersistedWallet, Wallet,
-    bitcoin::{Network, bip32},
+    bitcoin::{
+        Network,
+        bip32::{self, Xpriv},
+    },
     keys::{GeneratableKey, GeneratedKey, XprivGenerateOptions},
     miniscript,
-    rusqlite::Connection,
-    rusqlite::OpenFlags,
+    rusqlite::{Connection, OpenFlags},
 };
 
 const FILENAME: &str = "./wallet.db";
@@ -22,6 +24,8 @@ const WALLET_PATH: &str = "86'/1'/0'";
 
 pub struct MyWallet {
     pub wallet: PersistedWallet<Connection>,
+    pub xprv: Xpriv,
+
     conn: Connection,
 }
 
@@ -35,7 +39,10 @@ impl MyWallet {
         } else {
             let mut conn = Connection::open(FILENAME).context("Can't open database")?;
             let xprv: GeneratedKey<_, miniscript::Tap> =
-                bip32::Xpriv::generate(XprivGenerateOptions{ network: Self::WALLET_NETWORK.into() }).context("Fail Xpriv::generate")?;
+                bip32::Xpriv::generate(XprivGenerateOptions {
+                    network: Self::WALLET_NETWORK.into(),
+                })
+                .context("Fail Xpriv::generate")?;
             let mut xprv = xprv.into_key();
             xprv.network = Self::WALLET_NETWORK.into();
             // let secp = Secp256k1::new();
@@ -52,7 +59,7 @@ impl MyWallet {
             let _ = File::create(path)
                 .context("Fail File::create")?
                 .write_all(xprv.to_string().as_bytes());
-            return Ok(MyWallet { wallet, conn });
+            return Ok(MyWallet { wallet, conn, xprv });
         }
     }
 
@@ -71,7 +78,6 @@ impl MyWallet {
             let wallet_opt = Wallet::load()
                 .descriptor(KeychainKind::External, Some(xprv_extn.clone()))
                 .descriptor(KeychainKind::Internal, Some(xprv_intr.clone()))
-                .extract_keys()
                 .check_network(Self::WALLET_NETWORK)
                 .load_wallet(&mut conn)
                 .context("Fail Wallet::load")?;
@@ -81,7 +87,9 @@ impl MyWallet {
                 }
                 Some(wallet) => wallet,
             };
-            return Ok(MyWallet { wallet, conn });
+            let xprv = bip32::Xpriv::from_str(&xprv)
+                .inspect_err(|e| eprintln!("bip32::Xpriv::from_str: {e}"))?;
+            return Ok(MyWallet { wallet, conn, xprv });
         } else {
             return Err(anyhow::Error::msg("Wallet not exists."));
         }
@@ -122,7 +130,6 @@ mod tests {
         let wallet_opt = Wallet::load()
             .descriptor(KeychainKind::External, Some(xprv1))
             .descriptor(KeychainKind::Internal, Some(xprv2))
-            .extract_keys()
             .check_network(WALLET_NETWORK)
             .load_wallet(&mut db)
             .expect("wallet");
