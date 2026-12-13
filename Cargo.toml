@@ -4,12 +4,12 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-bdk_wallet = { version = "2.2.0", features = ["rusqlite"] }
-bdk_bitcoind_rpc = "0.22.0"
-bdk_electrum = "0.23.2"
+bdk_wallet = { version = "3.2.1", features = ["rusqlite"] }
+bdk_bitcoind_rpc = "0.22.1"
+bdk_electrum = "0.24.1"
 hex = "0.4.3"
-anyhow = "1.0.100"
-serde = { version = "1.0.228", features = ["derive"] }
-clap = { version = "4.5.53", features = ["derive"] }
-tokio = { version = "1.48.0", features = ["full", "rt-multi-thread"] }
-toml = "0.9.8"
+anyhow = "1.0.105"
+serde = { version = "1.0.230", features = ["derive"] }
+clap = { version = "4.6.10", features = ["derive"] }
+tokio = { version = "1.54.2", features = ["full", "rt-multi-thread"] }
+toml = "1.2.3"

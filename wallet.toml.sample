@@ -1,5 +1,5 @@
 [network]
-backend = "bitcoind"
+backend = "electrum"
 
 [bitcoind]
 user = "testuser"

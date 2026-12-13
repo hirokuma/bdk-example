@@ -4,7 +4,7 @@ use anyhow::{Context, Result};
 use bdk_wallet::{
     KeychainKind, PersistedWallet, Wallet,
     bitcoin::{Network, bip32},
-    keys::{GeneratableKey, GeneratedKey},
+    keys::{GeneratableKey, GeneratedKey, XprivGenerateOptions},
     miniscript,
     rusqlite::Connection,
     rusqlite::OpenFlags,
@@ -35,7 +35,7 @@ impl MyWallet {
         } else {
             let mut conn = Connection::open(FILENAME).context("Can't open database")?;
             let xprv: GeneratedKey<_, miniscript::Tap> =
-                bip32::Xpriv::generate(()).context("Fail Xpriv::generate")?;
+                bip32::Xpriv::generate(XprivGenerateOptions{ network: Self::WALLET_NETWORK.into() }).context("Fail Xpriv::generate")?;
             let mut xprv = xprv.into_key();
             xprv.network = Self::WALLET_NETWORK.into();
             // let secp = Secp256k1::new();
